@@ -1,16 +1,21 @@
-# React + Vite
+# Mini Booking — React Listings App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A small Booking.com-style listings application built with React and JavaScript, allowing users to search, filter, sort, and save accommodation options.
 
-Currently, two official plugins are available:
+## Features
+- Search listings by city or property name
+- Sort results by price or rating
+- Filter by free cancellation and property type
+- Save favorite listings with a saved-only view
+- Persist user preferences using browser localStorage
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Tech Stack
+- React (Vite)
+- JavaScript
+- HTML / CSS
+- Git
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## How to Run Locally
+```bash
+npm install
+npm run dev
