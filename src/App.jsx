@@ -8,6 +8,7 @@ export default function App() {
   const [sortBy, setSortBy] = useState("price");
   const [onlyFreeCancellation, setOnlyFreeCancellation] = useState(false);
   const [typeFilter, setTypeFilter] = useState("all");
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
 
   const [favorites, setFavorites] = useState(() => {
     const saved = localStorage.getItem("favorites");
@@ -19,61 +20,100 @@ export default function App() {
       const next = prev.includes(id)
         ? prev.filter((x) => x !== id)
         : [...prev, id];
-
       localStorage.setItem("favorites", JSON.stringify(next));
       return next;
     });
   }
 
+  const savedSet = useMemo(() => new Set(favorites), [favorites]);
+
   const filteredListings = useMemo(() => {
-    return listings
+    const base = listings
       .filter((x) =>
         (x.name + x.city).toLowerCase().includes(query.toLowerCase())
       )
       .filter((x) => (onlyFreeCancellation ? x.freeCancellation : true))
-      .filter((x) => (typeFilter === "all" ? true : x.type === typeFilter))
-      .sort((a, b) => {
-        if (sortBy === "price") return a.pricePerNight - b.pricePerNight;
-        if (sortBy === "rating") return b.rating - a.rating;
-        return 0;
-      });
-  }, [query, onlyFreeCancellation, typeFilter, sortBy]);
+      .filter((x) => (typeFilter === "all" ? true : x.type === typeFilter));
 
+    const withSaved = showSavedOnly ? base.filter((x) => savedSet.has(x.id)) : base;
+
+    return withSaved.sort((a, b) => {
+      if (sortBy === "price") return a.pricePerNight - b.pricePerNight;
+      if (sortBy === "rating") return b.rating - a.rating;
+      return 0;
+    });
+  }, [query, onlyFreeCancellation, typeFilter, sortBy, showSavedOnly, savedSet]);
+
+  const resultsCount = filteredListings.length;
   const savedCount = favorites.length;
 
+  const Chip = ({ label, value }) => (
+    <div
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 8,
+        padding: "8px 12px",
+        borderRadius: 999,
+        background: "rgba(255,255,255,0.14)",
+        border: "1px solid rgba(255,255,255,0.22)",
+        color: "white",
+        fontSize: 14,
+        backdropFilter: "blur(6px)",
+        WebkitBackdropFilter: "blur(6px)",
+      }}
+    >
+      <span style={{ opacity: 0.9 }}>{label}</span>
+      <b style={{ fontSize: 15 }}>{value}</b>
+    </div>
+  );
+
   return (
-    <div style={{ minHeight: "100vh", background: "#f6f7fb" }}>
-      {/* BLUE HEADER */}
+    <div style={{ minHeight: "100vh", background: "#0b1020" }}>
+      {/* HERO */}
       <div
         style={{
-          background: "#003580",
-          padding: "32px 24px",
+          background:
+            "radial-gradient(1200px 600px at 20% 0%, rgba(37,99,235,0.95), rgba(16,185,129,0.20), rgba(11,16,32,1))",
+          padding: "44px 24px 22px",
           color: "white",
         }}
       >
-        <div style={{ maxWidth: 980, margin: "0 auto" }}>
-          <h1 style={{ margin: 0, fontSize: 36, letterSpacing: -0.5 }}>
-            Mini Booking
-          </h1>
-          <p style={{ margin: "8px 0 0", opacity: 0.9 }}>
-            Search, filter, and save stays — React + JavaScript
-          </p>
-        </div>
-      </div>
-
-      {/* MAIN CONTENT */}
-      <div style={{ padding: 24 }}>
-        <div style={{ maxWidth: 980, margin: "0 auto" }}>
-          {/* Controls card */}
+        <div style={{ maxWidth: 1040, margin: "0 auto" }}>
           <div
             style={{
-              background: "white",
-              borderRadius: 16,
-              padding: 16,
-              boxShadow: "0 8px 24px rgba(17,24,39,0.08)",
-              border: "1px solid rgba(17,24,39,0.06)",
-              marginTop: -18,
-              marginBottom: 14,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+              gap: 16,
+              flexWrap: "wrap",
+            }}
+          >
+            <div>
+              <h1 style={{ margin: 0, fontSize: 40, letterSpacing: -0.6 }}>
+                Mini Booking
+              </h1>
+              <p style={{ margin: "8px 0 0", opacity: 0.9 }}>
+                Find stays fast — search, filter, sort, and save favorites.
+              </p>
+            </div>
+
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <Chip label="Results" value={resultsCount} />
+              <Chip label="Saved" value={savedCount} />
+            </div>
+          </div>
+
+          {/* Controls panel */}
+          <div
+            style={{
+              marginTop: 18,
+              background: "rgba(255,255,255,0.10)",
+              border: "1px solid rgba(255,255,255,0.18)",
+              borderRadius: 18,
+              padding: 14,
+              backdropFilter: "blur(10px)",
+              WebkitBackdropFilter: "blur(10px)",
             }}
           >
             <SearchBar value={query} onChange={setQuery} />
@@ -91,13 +131,14 @@ export default function App() {
                 onChange={(e) => setSortBy(e.target.value)}
                 style={{
                   padding: 10,
-                  borderRadius: 10,
-                  border: "1px solid #e5e7eb",
-                  background: "white",
+                  borderRadius: 12,
+                  border: "1px solid rgba(255,255,255,0.25)",
+                  background: "rgba(0,0,0,0.18)",
+                  color: "white",
                 }}
               >
-                <option value="price">Sort by price (low to high)</option>
-                <option value="rating">Sort by rating (high to low)</option>
+                <option value="price">Sort: price ↑</option>
+                <option value="rating">Sort: rating ↓</option>
               </select>
 
               <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -106,7 +147,7 @@ export default function App() {
                   checked={onlyFreeCancellation}
                   onChange={(e) => setOnlyFreeCancellation(e.target.checked)}
                 />
-                Free cancellation only
+                Free cancellation
               </label>
 
               <select
@@ -114,16 +155,26 @@ export default function App() {
                 onChange={(e) => setTypeFilter(e.target.value)}
                 style={{
                   padding: 10,
-                  borderRadius: 10,
-                  border: "1px solid #e5e7eb",
-                  background: "white",
+                  borderRadius: 12,
+                  border: "1px solid rgba(255,255,255,0.25)",
+                  background: "rgba(0,0,0,0.18)",
+                  color: "white",
                 }}
               >
-                <option value="all">All types</option>
+                <option value="all">Type: all</option>
                 <option value="Hotel">Hotel</option>
                 <option value="Apartment">Apartment</option>
                 <option value="Hostel">Hostel</option>
               </select>
+
+              <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <input
+                  type="checkbox"
+                  checked={showSavedOnly}
+                  onChange={(e) => setShowSavedOnly(e.target.checked)}
+                />
+                Show saved only
+              </label>
 
               <button
                 onClick={() => {
@@ -131,50 +182,45 @@ export default function App() {
                   setSortBy("price");
                   setOnlyFreeCancellation(false);
                   setTypeFilter("all");
+                  setShowSavedOnly(false);
                 }}
                 style={{
                   padding: "10px 12px",
-                  borderRadius: 10,
-                  border: "1px solid #e5e7eb",
-                  background: "white",
+                  borderRadius: 12,
+                  border: "1px solid rgba(255,255,255,0.25)",
+                  background: "rgba(0,0,0,0.18)",
+                  color: "white",
                   cursor: "pointer",
                 }}
               >
                 Reset
               </button>
-
-              <div style={{ marginLeft: "auto", color: "#6b7280", fontSize: 14 }}>
-                Results:{" "}
-                <b style={{ color: "#111827" }}>{filteredListings.length}</b>
-              </div>
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Saved count line */}
-          <div style={{ marginBottom: 12, fontSize: 14, color: "#374151" }}>
-            ★ Saved listings: <b>{savedCount}</b>
-          </div>
-
-          {/* Results */}
+      {/* CONTENT */}
+      <div style={{ padding: 24 }}>
+        <div style={{ maxWidth: 1040, margin: "0 auto" }}>
           {filteredListings.length === 0 ? (
             <div
               style={{
-                background: "white",
-                borderRadius: 16,
+                background: "rgba(255,255,255,0.06)",
+                border: "1px solid rgba(255,255,255,0.10)",
+                borderRadius: 18,
                 padding: 16,
-                border: "1px solid rgba(17,24,39,0.06)",
+                color: "rgba(255,255,255,0.80)",
               }}
             >
-              <p style={{ margin: 0, color: "#6b7280" }}>
-                No results found. Try different filters.
-              </p>
+              No results found. Try different filters or turn off “Show saved only”.
             </div>
           ) : (
             <div
               style={{
                 display: "grid",
                 gap: 14,
-                gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
               }}
             >
               {filteredListings.map((x) => (
