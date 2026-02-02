@@ -4,13 +4,33 @@ import SearchBar from "./components/SearchBar";
 import { listings } from "./data/listings";
 
 export default function App() {
+  // SEARCH
   const [query, setQuery] = useState("");
 
-  // NEW: sorting + filters
-  const [sortBy, setSortBy] = useState("price"); // "price" | "rating"
+  // SORT & FILTERS
+  const [sortBy, setSortBy] = useState("price");
   const [onlyFreeCancellation, setOnlyFreeCancellation] = useState(false);
-  const [typeFilter, setTypeFilter] = useState("all"); // "all" | "Hotel" | "Apartment" | "Hostel"
+  const [typeFilter, setTypeFilter] = useState("all");
 
+  // ⭐ FAVORITES (THIS IS THE PART YOU ASKED ABOUT)
+  const [favorites, setFavorites] = useState(() => {
+    const saved = localStorage.getItem("favorites");
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  // Toggle favorite helper
+  function toggleFavorite(id) {
+    setFavorites((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((x) => x !== id)
+        : [...prev, id];
+
+      localStorage.setItem("favorites", JSON.stringify(next));
+      return next;
+    });
+  }
+
+  // FILTER + SORT PIPELINE
   const filteredListings = listings
     .filter((x) =>
       (x.name + x.city).toLowerCase().includes(query.toLowerCase())
@@ -27,9 +47,10 @@ export default function App() {
     <div style={{ padding: 24, fontFamily: "system-ui" }}>
       <h1>Mini Booking</h1>
 
+      {/* SEARCH */}
       <SearchBar value={query} onChange={setQuery} />
 
-      {/* Controls */}
+      {/* CONTROLS */}
       <div
         style={{
           display: "flex",
@@ -87,9 +108,9 @@ export default function App() {
         </button>
       </div>
 
-      {/* Results */}
+      {/* RESULTS */}
       {filteredListings.length === 0 ? (
-        <p style={{ opacity: 0.8 }}>No results found. Try different filters.</p>
+        <p style={{ opacity: 0.8 }}>No results found.</p>
       ) : (
         <div
           style={{
@@ -99,7 +120,12 @@ export default function App() {
           }}
         >
           {filteredListings.map((x) => (
-            <ListingCard key={x.id} listing={x} />
+            <ListingCard
+              key={x.id}
+              listing={x}
+              isFavorite={favorites.includes(x.id)}
+              onToggleFavorite={toggleFavorite}
+            />
           ))}
         </div>
       )}
